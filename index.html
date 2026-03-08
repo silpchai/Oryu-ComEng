@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English P.3 - Learn & Check</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #22c55e;
+            --error: #ef4444;
+            --bg: #fdfcf0;
+        }
+        body { font-family: 'Chakra Petch', sans-serif; background-color: var(--bg); padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: #3730a3; margin-bottom: 5px; }
+        .progress-bar { position: sticky; top: 0; background: white; padding: 10px 0; border-bottom: 2px solid #eee; margin-bottom: 20px; z-index: 100; text-align: center; font-weight: bold; }
+        
+        .question-card { margin-bottom: 40px; padding: 20px; border: 2px solid #f1f5f9; border-radius: 15px; background: #fff; }
+        .question-text { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: #1e293b; }
+        
+        .options-list { list-style: none; padding: 0; }
+        .option-item { margin-bottom: 10px; }
+        .option-btn { 
+            width: 100%; text-align: left; padding: 15px; border: 2px solid #e2e8f0; 
+            border-radius: 10px; background: white; cursor: pointer; font-size: 1rem; transition: 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f5f3ff; }
+        
+        /* สภาพหลังตรวจ */
+        .btn-correct { background: var(--success) !important; color: white !important; border-color: #16a34a !important; }
+        .btn-wrong { background: var(--error) !important; color: white !important; border-color: #dc2626 !important; }
+        
+        .explanation { 
+            margin-top: 15px; padding: 15px; border-radius: 10px; display: none; 
+            font-weight: bold; animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        #final-score { text-align: center; display: none; padding: 40px; }
+        .btn-reset { padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar">
+        คะแนนปัจจุบัน: <span id="current-score">0</span> / 50
+    </div>
+
+    <h1>🇬🇧 English P.3 Quiz</h1>
+    <p style="text-align: center; color: #666;">ตอบปุ๊บ รู้ผลปั๊บ!</p>
+    <hr>
+
+    <div id="quiz-area"></div>
+
+    <div id="final-score">
+        <h2>🎉 เก่งมาก! ทำครบแล้ว</h2>
+        <h1 id="total-display"></h1>
+        <button class="btn-reset" onclick="location.reload()">เริ่มใหม่</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // 1-10 Adjectives
+    { q: "The elephant is ______, but the mouse is small.", a: "large", b: "thin", c: "tiny", d: "short", ans: "a", note: "Large แปลว่า ใหญ่ ซึ่งตรงข้ามกับ Small ครับ" },
+    { q: "This bag is 20kg. It is very ______.", a: "light", b: "heavy", c: "funny", d: "soft", ans: "b", note: "20 กิโลกรัม แสดงว่าหนัก (Heavy) ครับ" },
+    { q: "A clown makes us laugh because he is ______.", a: "sad", b: "funny", c: "scary", d: "angry", ans: "b", note: "Funny แปลว่า ตลก ครับ" },
+    { q: "The pillow is ______ and comfortable.", a: "hard", b: "sharp", c: "soft", d: "heavy", ans: "c", note: "Soft แปลว่า นุ่ม ครับ" },
+    { q: "A giraffe is ______ than a horse.", a: "short", b: "tall", c: "fat", d: "small", ans: "b", note: "ยีราฟมีลักษณะเด่นคือ ตัวสูง (Tall) ครับ" },
+    { q: "The car is ______, but the bicycle is slow.", a: "fast", b: "heavy", c: "large", d: "funny", ans: "a", note: "Fast แปลว่า เร็ว ครับ" },
+    { q: "Ice cream is ______.", a: "hot", b: "cold", c: "heavy", d: "hard", ans: "b", note: "ไอศกรีมมีรสสัมผัสที่ เย็น (Cold) ครับ" },
+    { q: "That monster in the movie is ______.", a: "beautiful", b: "scary", c: "funny", d: "soft", ans: "b", note: "Scary แปลว่า น่ากลัว ครับ" },
+    { q: "An airplane is very ______.", a: "small", b: "thin", c: "large", d: "short", ans: "c", note: "เครื่องบินมีขนาด ใหญ่ (Large) ครับ" },
+    { q: "The feathers are ______. They are not heavy.", a: "light", b: "hard", c: "large", d: "tall", ans: "a", note: "Light แปลว่า เบา ครับ" },
+
+    // 11-20 Health
+    { q: "I have a ______. My head hurts.", a: "stomachache", b: "headache", c: "toothache", d: "cough", ans: "b", note: "Headache คือ อาการปวดหัว ครับ" },
+    { q: "I ate too many candies. Now I have a ______.", a: "toothache", b: "runny nose", c: "backache", d: "cough", ans: "a", note: "กินลูกอมเยอะทำให้ปวดฟัน (Toothache) ครับ" },
+    { q: "A: I have a cold. B: You ______ see a doctor.", a: "shouldn't", b: "should", c: "are", d: "am", ans: "b", note: "Should ใช้ในการให้คำแนะนำ (ควรจะ) ครับ" },
+    { q: "You should ______ warm water if you have a cough.", a: "eat", b: "drink", c: "play", d: "run", ans: "b", note: "Drink warm water คือ การดื่มน้ำอุ่นครับ" },
+    { q: "I need a tissue because I have a ______.", a: "backache", b: "runny nose", c: "toothache", d: "headache", ans: "b", note: "Runny nose คือ น้ำมูกไหล ต้องใช้กระดาษทิชชู่ครับ" },
+    { q: "You ______ drink cold water when you are sick.", a: "should", b: "shouldn't", c: "can", d: "do", ans: "b", note: "ไม่สบายไม่ควร (Shouldn't) ดื่มน้ำเย็นครับ" },
+    { q: "My stomach hurts. I have a ______.", a: "headache", b: "stomachache", c: "cough", d: "runny nose", ans: "b", note: "Stomachache คือ อาการปวดท้องครับ" },
+    { q: "If you are tired, you should ______.", a: "rest", b: "dance", c: "shout", d: "jump", ans: "a", note: "เหนื่อยก็ควรพักผ่อน (Rest) ครับ" },
+    { q: "You should ______ your hands to stay healthy.", a: "dirty", b: "wash", c: "eat", d: "hide", ans: "b", note: "Wash your hands คือ การล้างมือครับ" },
+    { q: "A: I have a sore throat. B: You shouldn't ______.", a: "sleep", b: "shout", c: "drink water", d: "rest", ans: "b", note: "เจ็บคอไม่ควรตะโกน (Shout) ครับ" },
+
+    // 21-30 Conjunctions
+    { q: "I like cat ______ dogs.", a: "but", b: "and", c: "so", d: "because", ans: "b", note: "And ใช้เชื่อมสิ่งที่เป็นไปในทางเดียวกันครับ" },
+    { q: "He is crying ______ he lost his toy.", a: "and", b: "but", c: "so", d: "because", ans: "d" },
+    { q: "I want to go out, ______ it is raining.", a: "and", b: "but", c: "so", d: "because", ans: "b", note: "But ใช้เชื่อมประโยคที่ขัดแย้งกันครับ" },
+    { q: "It was hot, ______ I turned on the fan.", a: "so", b: "but", c: "because", d: "and", ans: "a", note: "So แปลว่า ดังนั้น (บอกผลลัพธ์) ครับ" },
+    { q: "She is happy ______ she got a gift.", a: "but", b: "because", c: "so", d: "and", ans: "b" },
+    { q: "Is it a pen ______ a pencil?", a: "and", b: "or", c: "because", d: "so", ans: "b" },
+    { q: "I was hungry, ______ I ate an apple.", a: "so", b: "but", c: "because", d: "and", ans: "a" },
+    { q: "He is tall ______ thin.", a: "and", b: "but", c: "so", d: "because", ans: "a" },
+    { q: "I stayed home ______ I was sick.", a: "so", b: "but", c: "because", d: "and", ans: "c" },
+    { q: "I like apples, ______ I don't like grapes.", a: "and", b: "or", c: "so", d: "but", ans: "d" },
+
+    // 31-40 Synonyms
+    { q: "Synonym of 'pretty' is ______.", a: "ugly", b: "beautiful", c: "small", d: "bad", ans: "b" },
+    { q: "Synonym of 'begin' is ______.", a: "start", b: "stop", c: "end", d: "close", ans: "a" },
+    { q: "Synonym of 'large' is ______.", a: "tiny", b: "small", c: "big", d: "short", ans: "c" },
+    { q: "Synonym of 'quick' is ______.", a: "slow", b: "fast", c: "heavy", d: "light", ans: "b" },
+    { q: "Synonym of 'simple' is ______.", a: "hard", b: "difficult", c: "easy", d: "noisy", ans: "c" },
+    { q: "Synonym of 'silent' is ______.", a: "noisy", b: "quiet", c: "loud", d: "busy", ans: "b" },
+    { q: "Synonym of 'glad' is ______.", a: "angry", b: "sad", c: "happy", d: "tired", ans: "c" },
+    { q: "Synonym of 'frightening' is ______.", a: "scary", b: "funny", c: "nice", d: "good", ans: "a" },
+    { q: "Synonym of 'chilly' is ______.", a: "hot", b: "warm", c: "cold", d: "sunny", ans: "c" },
+    { q: "Synonym of 'tiny' is ______.", a: "large", b: "huge", c: "very small", d: "big", ans: "c" },
+
+    // 41-50 Future
+    { q: "I ______ going to play football.", a: "is", b: "am", c: "are", d: "be", ans: "b" },
+    { q: "She ______ going to cook.", a: "is", b: "am", c: "are", d: "be", ans: "a" },
+    { q: "They ______ going to travel.", a: "is", b: "am", c: "are", d: "be", ans: "c" },
+    { q: "We are ______ to study English.", a: "go", b: "going", c: "goes", d: "gone", ans: "b" },
+    { q: "He is going ______ visit his friend.", a: "to", b: "at", c: "for", d: "on", ans: "a" },
+    { q: "I ______ going to sleep early tonight.", a: "am", b: "is", c: "are", d: "be", ans: "a" },
+    { q: "______ they going to join us?", a: "Is", b: "Am", c: "Are", d: "Do", ans: "c" },
+    { q: "It ______ going to rain soon.", a: "is", b: "am", c: "are", d: "be", ans: "a" },
+    { q: "Are you going to ______ a movie?", a: "watch", b: "watches", c: "watched", d: "watching", ans: "a" },
+    { q: "We ______ going to have a party.", a: "is", b: "am", c: "are", d: "be", ans: "c" }
+];
+
+let currentScore = 0;
+let answeredCount = 0;
+
+function renderQuiz() {
+    const area = document.getElementById('quiz-area');
+    questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+            <div class="question-text">${idx + 1}. ${q.q}</div>
+            <div class="options-list">
+                ${['a','b','c','d'].map(opt => `
+                    <div class="option-item">
+                        <button class="option-btn" onclick="checkAnswer(this, ${idx}, '${opt}')" id="btn-${idx}-${opt}">
+                            ${opt}) ${q[opt]}
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="explanation" id="exp-${idx}"></div>
+        `;
+        area.appendChild(card);
+    });
+}
+
+function checkAnswer(btn, qIdx, selected) {
+    const q = questions[qIdx];
+    const exp = document.getElementById(`exp-${qIdx}`);
+    const options = document.querySelectorAll(`button[id^="btn-${qIdx}-"]`);
+    
+    // ปิดไม่ให้กดข้ออื่นในข้อเดิม
+    options.forEach(b => b.disabled = true);
+    
+    if (selected === q.ans) {
+        btn.classList.add('btn-correct');
+        currentScore++;
+        document.getElementById('current-score').innerText = currentScore;
+        exp.style.background = "#dcfce7";
+        exp.style.color = "#16a34a";
+        exp.innerHTML = "ถูกต้อง! Excellent! 🎉 <br>" + (q.note || "");
+    } else {
+        btn.classList.add('btn-wrong');
+        const correctBtn = document.getElementById(`btn-${qIdx}-${q.ans}`);
+        correctBtn.classList.add('btn-correct');
+        exp.style.background = "#fee2e2";
+        exp.style.color = "#dc2626";
+        exp.innerHTML = `เกือบถูกแล้ว! คำตอบคือข้อ ${q.ans.toUpperCase()}) <br> ${q.note || ""}`;
+    }
+    
+    exp.style.display = "block";
+    answeredCount++;
+    
+    if (answeredCount === 50) {
+        document.getElementById('final-score').style.display = "block";
+        document.getElementById('total-display').innerText = `${currentScore} / 50`;
+    }
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
